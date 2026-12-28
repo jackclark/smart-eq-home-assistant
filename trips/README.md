@@ -4,7 +4,7 @@ Shows the trips and charges that a [PyOVMS](https://github.com/CrashOverride2/Py
 
 It works alongside the [OVMS integration](https://github.com/enoch85/ovms-home-assistant), which gives live values. This adds the history. It was built and tested with a smart EQ fortwo on the public Turboserv server. Other OVMS cars should work, but I haven't tried them.
 
-Example with made-up trips:
+Example of the plain table, with made-up trips:
 
 | When | Miles | Time | Avg | Used | Cost at 9.9p | mi/kWh |
 |:--|--:|--:|--:|--:|--:|--:|
@@ -31,16 +31,17 @@ Example with made-up trips:
      packages: !include_dir_named packages
    ```
 5. Check the configuration and restart Home Assistant.
-6. On a dashboard, add a **Manual** card and paste in `trips.yaml`. Do the same with `month-by-month.yaml`.
+6. Show them on a dashboard with the [car cards](../car-cards/). If you'd rather not install anything, add a **Manual** card and paste in `trips.yaml` or `month-by-month.yaml`, which are plain tables.
 
 ## Settings
 
-Both cards start with two settings: `price` (pence per kWh) and `per_percent` (kWh per 1% of battery). I worked out 0.17 from ten trips in a smart EQ. For another car, divide the usable battery size in kWh by 100.
+Both plain tables start with two settings: `price` (pence per kWh) and `per_percent` (kWh per 1% of battery). I worked out 0.17 from ten trips in a smart EQ. For another car, divide the usable battery size in kWh by 100.
 
 ## Good to know
 
+- **Installed this before the car cards were added?** Add `- weekly` above `- monthly` in `pyovms_trips.yaml` and restart, or the weekly chart stays empty.
 - Trips take a few minutes to appear, because the server waits for the drive to end and Home Assistant checks every 5 minutes.
-- The cards don't use the energy figure from the trip list. It doesn't subtract energy recovered by braking, and on my car it was sometimes too low (seen with Karto on Turboserv in December 2026).
+- The cards and tables don't use the energy figure from the trip list. It doesn't subtract energy recovered by braking, and on my car it was sometimes too low (seen with Karto on Turboserv in December 2026).
 - Home Assistant may log a warning that the attributes of "Car trips recorded" are too large to keep in its history. The current values still work.
 - Costs leave out charging losses.
 

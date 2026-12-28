@@ -31,6 +31,7 @@ const OVMS = {
 };
 const DEFAULTS = {
   speed_unit: 'mph', // or 'km/h'
+  range_unit: undefined, // 'mi' or 'km'. Left out, the range shows as the car reports it
   tyre_unit: 'psi', // or 'bar'
   rate_unit: 'p', // hundredths of your currency, such as 'p' or 'ct'
   cheap_below: 0.15, // rates under this are shown in green
@@ -200,8 +201,10 @@ class SmartEq3dCard extends HTMLElement {
     $('.fill').style.width = `${Math.min(100, Math.max(0, soc ?? 0))}%`;
     $('.fill').classList.toggle('low', soc !== undefined && soc < 20);
     $('[data-key=battery] .v').textContent = soc === undefined ? '–' : `${Math.round(soc)}%`;
-    const unit = this._state('range')?.attributes.unit_of_measurement ?? '';
-    $('[data-key=range] .v').textContent = range === undefined ? '–' : `${Math.round(range)} ${unit}`;
+    const from = this._state('range')?.attributes.unit_of_measurement ?? '';
+    const unit = ['km', 'mi'].includes(from) ? this._config.range_unit ?? from : from;
+    const shown = unit === from ? range : unit === 'mi' ? range / 1.609 : range * 1.609;
+    $('[data-key=range] .v').textContent = range === undefined ? '–' : `${Math.round(shown)} ${unit}`;
     $('[data-key=rate] .v').textContent = rate === undefined ? '–' : `${(rate * 100).toFixed(1)}${this._config.rate_unit}`;
     $('[data-key=rate]').classList.toggle('cheap', rate !== undefined && rate < this._config.cheap_below);
   }

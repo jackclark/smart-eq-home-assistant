@@ -1,17 +1,18 @@
 # Smart EQ for Home Assistant
 
-Two things I use for my smart EQ fortwo in Home Assistant. They work separately, so take whichever you want.
+What I use for my smart EQ fortwo in Home Assistant. The 3D car works on its own. The car cards get their trips from the sensors in `trips/`.
 
 | Folder | What it does |
 | --- | --- |
-| [`3d-car/`](3d-car/) | A dashboard card with a 3D smart EQ you can spin. Shows battery, range, charging, cost, tyre pressures, lights and an open door |
-| [`trips/`](trips/) | Trips, charges and monthly costs from a PyOVMS server |
+| [`3d-car/`](3d-car/) | A 3D smart EQ you can spin. Shows battery, range, charging, cost, tyre pressures, lights and an open door |
+| [`car-cards/`](car-cards/) | Two cards: what matters now (cost to fill up, last charge, 12V battery, and distance home when you're out), and your trips with weekly and monthly charts |
+| [`trips/`](trips/) | The sensors behind the trips: trips, charges and monthly totals from a PyOVMS server |
 
-![The 3D card while charging, with example values](3d-car/preview.png)
+![The 3D car, status tiles, trip chart and latest trips, with example values](preview.png)
 
 **Made with AI:** I built this with [Claude](https://claude.com), Anthropic's AI assistant. Claude wrote the code and these instructions, and I use it with my own car.
 
-Both read data that an [OVMS](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) module collects from the car. Neither sends commands to it.
+The car data comes from an [OVMS](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) module in the car. Nothing here sends commands to the car, unless you turn on the optional pre-heat button.
 
 ## Credits
 

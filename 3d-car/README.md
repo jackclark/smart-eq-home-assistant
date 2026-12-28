@@ -44,6 +44,7 @@ All are optional. Set an entity yourself if its name doesn't follow the prefix, 
 | `cheap_below` | `0.15` | Rates under this are green |
 | `speed_unit` | `mph` | Or `km/h` |
 | `tyre_unit` | `psi` | Or `bar` |
+| `range_unit` | none | `mi` or `km`. Left out, the range shows as the car reports it |
 | `fallback_image` | none | Picture to show on devices without 3D |
 
 Without `charger_status`, the lead shows only while the car is charging.

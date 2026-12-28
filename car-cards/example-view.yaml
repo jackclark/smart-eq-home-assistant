@@ -1,0 +1,47 @@
+# A whole car page. Change my_car and the price sensor, then paste it into a new view's YAML editor.
+title: Car
+path: car
+icon: mdi:car-electric
+type: sections
+max_columns: 3
+sections:
+  # At home
+  - type: grid
+    column_span: 3
+    visibility:
+      - condition: state
+        entity: device_tracker.my_car_location
+        state: [home, unknown, unavailable]
+    cards:
+      - type: custom:smart-eq-3d-card
+        prefix: my_car
+        rate: sensor.my_electricity_price
+        range_unit: mi
+      - type: custom:ovms-car-status-card
+        prefix: my_car
+        price: 9.9
+  # Out
+  - type: grid
+    column_span: 3
+    visibility:
+      - condition: state
+        entity: device_tracker.my_car_location
+        state_not: [home, unknown, unavailable]
+    cards:
+      - type: custom:ovms-car-status-card
+        prefix: my_car
+        price: 9.9
+        mode: out
+      - type: map
+        entities:
+          - device_tracker.my_car_location
+        hours_to_show: 4
+        grid_options:
+          columns: full
+          rows: 6
+  # Always
+  - type: grid
+    column_span: 3
+    cards:
+      - type: custom:ovms-car-trips-card
+        price: 9.9

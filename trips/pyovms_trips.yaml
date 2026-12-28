@@ -36,6 +36,7 @@ rest:
         value_template: "{{ value_json.total.total_trips }}"
         json_attributes:
           - total
+          - weekly
           - monthly
 
   - resource: https://turboserv.0-c.de/api/chargelogs/v1/vehicles/YOUR_VEHICLE_ID/charges?limit=5
