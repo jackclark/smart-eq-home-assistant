@@ -1,0 +1,94 @@
+# PyOVMS trips and charges for Home Assistant
+#
+# Before you use this file:
+#   1. Replace every YOUR_VEHICLE_ID with your vehicle ID on the PyOVMS server.
+#   2. Replace every YOUR_CAR with the prefix of your OVMS sensors, so that
+#      sensor.YOUR_CAR_battery_energy_used_trip is a sensor you really have.
+#   3. If you run your own PyOVMS server, change https://turboserv.0-c.de.
+#   4. Add pyovms_api_key to secrets.yaml (see the README).
+#
+# Every request is a read (GET). Nothing here sends a command to the car.
+
+rest:
+  - resource: https://turboserv.0-c.de/api/karto/v1/vehicles/YOUR_VEHICLE_ID/trips?limit=10
+    headers:
+      X-API-Key: !secret pyovms_api_key
+    scan_interval: 300
+    timeout: 30
+    sensor:
+      - name: "Car last trip"
+        unique_id: pyovms_last_trip
+        icon: mdi:map-marker-path
+        unit_of_measurement: "mi"
+        value_template: "{{ value_json.trips[0].distance_miles if value_json.trips else none }}"
+        json_attributes:
+          - trips
+
+  - resource: https://turboserv.0-c.de/api/karto/v1/vehicles/YOUR_VEHICLE_ID/stats?daily_limit=14
+    headers:
+      X-API-Key: !secret pyovms_api_key
+    scan_interval: 900
+    timeout: 30
+    sensor:
+      - name: "Car trips recorded"
+        unique_id: pyovms_trip_count
+        icon: mdi:counter
+        value_template: "{{ value_json.total.total_trips }}"
+        json_attributes:
+          - total
+          - monthly
+
+  - resource: https://turboserv.0-c.de/api/chargelogs/v1/vehicles/YOUR_VEHICLE_ID/charges?limit=5
+    headers:
+      X-API-Key: !secret pyovms_api_key
+    scan_interval: 300
+    timeout: 30
+    sensor:
+      - name: "Car last charge"
+        unique_id: pyovms_last_charge
+        icon: mdi:ev-station
+        unit_of_measurement: "kWh"
+        value_template: >-
+          {% set c = value_json.charges[0] if value_json.charges else none %}
+          {{ c.energy_added_kwh | round(2) if c and c.energy_added_kwh is not none else none }}
+      - name: "Car last charge start"
+        unique_id: pyovms_last_charge_start
+        device_class: timestamp
+        value_template: "{{ value_json.charges[0].start_time if value_json.charges else none }}"
+      - name: "Car last charge gained"
+        unique_id: pyovms_last_charge_gained
+        icon: mdi:battery-plus
+        unit_of_measurement: "%"
+        value_template: >-
+          {% set c = value_json.charges[0] if value_json.charges else none %}
+          {{ (c.end_soc - c.start_soc) | round(0) if c and c.end_soc is not none and c.start_soc is not none else none }}
+
+# Optional: needs the OVMS integration for Home Assistant. When a new finished
+# trip appears, this stores the car's own energy used and recovered, because the
+# PyOVMS trip list doesn't include the recovered part. Without it, the trip table
+# estimates energy from the battery % used.
+template:
+  - triggers:
+      - trigger: state
+        entity_id: sensor.car_last_trip
+    sensor:
+      - name: "Car trip energy log"
+        unique_id: car_trip_energy_log
+        icon: mdi:notebook-outline
+        state: "{{ now().isoformat(timespec='seconds') }}"
+        attributes:
+          log: >-
+            {% set old = state_attr('sensor.car_trip_energy_log', 'log') or {} %}
+            {% set trips = state_attr('sensor.car_last_trip', 'trips') or [] %}
+            {% set t = trips[0] if trips else none %}
+            {% set u = states('sensor.YOUR_CAR_battery_energy_used_trip') | float(0) %}
+            {% set r = states('sensor.YOUR_CAR_battery_energy_recovered_trip') | float(0) %}
+            {% if t and t.end_time and t.start_time[:16] not in old
+                  and now() - as_datetime(t.end_time) < timedelta(minutes=30)
+                  and states('sensor.YOUR_CAR_vehicle_speed') | float(0) < 1
+                  and u > r and u >= (t.energy_used_kwh or 0) - 0.02 %}
+              {% set m = dict(old, **{t.start_time[:16]: [u | round(3), r | round(3)]}) %}
+              {{ dict((m.items() | sort)[-40:]) }}
+            {% else %}
+              {{ old }}
+            {% endif %}

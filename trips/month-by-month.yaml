@@ -1,0 +1,16 @@
+type: markdown
+title: Month by month
+content: |
+  {#- Settings: price per kWh in pence, and kWh per 1% of battery (0.17 suits a smart EQ) -#}
+  {%- set price = 9.9 %}{% set per_percent = 0.17 %}
+  {%- set months = state_attr('sensor.car_trips_recorded', 'monthly') or [] %}
+  {%- if not months %}No monthly totals from PyOVMS yet.
+  {%- else %}
+  | Month | Trips | Miles | Energy | Cost at {{ price }}p | Per mile |
+  |:--|--:|--:|--:|--:|--:|
+  {%- for m in months[:6] %}{% set mi = m.total_distance_km * 0.621371 %}{% set e = (m.total_soc_used or 0) * per_percent %}
+  | {{ as_datetime(m.period).strftime('%b %Y') }} | {{ m.trip_count }} | {{ mi|round|int }} | ≈{{ '%.1f'|format(e) }} kWh | ≈£{{ '%.2f'|format(e*price/100) }} | {{ '%.1fp'|format(e*price/mi) if mi > 0 else '–' }} |
+  {%- endfor %}
+
+  Energy is worked out from the battery % used. Charging losses aren't included.
+  {%- endif %}

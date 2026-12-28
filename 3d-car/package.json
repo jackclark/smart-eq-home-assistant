@@ -1,0 +1,14 @@
+{
+  "name": "smart-eq-3d-card",
+  "version": "1.0.0",
+  "private": true,
+  "description": "3D smart EQ fortwo card for Home Assistant",
+  "license": "MIT AND CC-BY-4.0",
+  "scripts": {
+    "build": "esbuild src/smart-eq-3d-card.js --bundle --minify --format=esm --legal-comments=eof --loader:.glb=binary --outfile=smart-eq-3d-card.js \"--banner:js=/*! smart-eq-3d-card, MIT, (c) 2026 Jack Clark. Includes: 3D model Smart EQ Fortwo (https://skfb.ly/pQGrv) by Nieve5677, CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/), modified; three.js, MIT, (c) 2010-2026 three.js authors; meshoptimizer decoder, MIT, (c) 2016-2025 Arseny Kapoulkine. */\""
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "^0.183.0"
+  }
+}

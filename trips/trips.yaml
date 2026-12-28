@@ -1,0 +1,17 @@
+type: markdown
+title: Trips
+content: |
+  {#- Settings: price per kWh in pence, and kWh per 1% of battery (0.17 suits a smart EQ) -#}
+  {%- set price = 9.9 %}{% set per_percent = 0.17 %}
+  {%- set trips = state_attr('sensor.car_last_trip', 'trips') or [] %}
+  {%- set log = state_attr('sensor.car_trip_energy_log', 'log') or {} %}
+  {%- if not trips %}No trips from PyOVMS yet.
+  {%- else %}
+  | When | Miles | Time | Avg | Used | Cost at {{ price }}p | mi/kWh |
+  |:--|--:|--:|--:|--:|--:|--:|
+  {%- for t in trips %}{% set d = t.distance_miles %}{% set x = log.get(t.start_time[:16]) %}{% set e = x[0] - x[1] if x else (t.soc_used * per_percent if t.soc_used else none) %}{% set a = '' if x else '≈' %}
+  | {{ as_local(as_datetime(t.start_time)).strftime('%a %-d %b %H:%M') }} | {{ '%.1f'|format(d) if d is not none else '–' }} | {{ (t.duration_seconds/60)|round|int ~ ' min' if t.duration_seconds is not none else '–' }} | {{ t.average_speed_mph|round|int ~ ' mph' if t.average_speed_mph is not none else '–' }} | {{ a ~ '%.2f kWh'|format(e) if e is not none else '–' }} | {{ a ~ '%.0fp'|format(e*price) if e is not none else '–' }} | {{ a ~ '%.1f'|format(d/e) if e and d is not none else '–' }} |
+  {%- endfor %}
+
+  Energy is after braking recovery. ≈ means worked out from the battery %.
+  {%- endif %}
