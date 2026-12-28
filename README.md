@@ -9,6 +9,8 @@ Two things I use for my smart EQ fortwo in Home Assistant. They work separately,
 
 ![The 3D card while charging, with example values](3d-car/preview.png)
 
+**Made with AI:** I built this with [Claude](https://claude.com), Anthropic's AI assistant. Claude wrote the code and these instructions, and I use it with my own car.
+
 Both read data that an [OVMS](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) module collects from the car. Neither sends commands to it.
 
 ## Credits

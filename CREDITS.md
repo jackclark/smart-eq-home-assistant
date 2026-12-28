@@ -21,7 +21,7 @@ None of the code from these projects is copied here.
 
 - [ha-tesla-dashboard](https://github.com/omribenami/ha-tesla-dashboard) by omribenami, which gave me the idea of a 3D car on a dashboard.
 
-The code was written with help from Claude.
+The code and instructions were written by [Claude](https://claude.com), Anthropic's AI assistant, working with me.
 
 ## Licence for three.js and meshoptimizer
 
